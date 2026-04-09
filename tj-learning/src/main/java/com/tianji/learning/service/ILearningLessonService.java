@@ -21,4 +21,12 @@ import java.util.List;
 public interface ILearningLessonService extends IService<LearningLesson> {
     void addLesson(Long userId, List<Long> courseIds);
     PageDTO<LearningLessonVO> queryMyLessonPage(PageQuery pageQuery);
+
+    LearningLessonVO queryMyCurrentLesson();
+
+    void removeLessons(Long userId, List<Long> courseIds);
+
+    void deleteMyLesson(Long user, Long lessonId);
+
+    Long isLessonValid(Long courseId);
 }

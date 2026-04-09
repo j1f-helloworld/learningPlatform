@@ -19,5 +19,4 @@ public interface CatalogueClient {
     @GetMapping("/batchQuery")
     List<CataSimpleInfoDTO> batchQueryCatalogue(@RequestParam("ids") Iterable<Long> ids);
 
-
 }

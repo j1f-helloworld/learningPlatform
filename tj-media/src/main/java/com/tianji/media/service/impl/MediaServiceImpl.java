@@ -67,7 +67,6 @@ public class MediaServiceImpl extends ServiceImpl<MediaMapper, Media> implements
         Long lessonId = learningClient.isLessonValid(courseId);
 
         if(lessonId != null){
-            log.error("666666666666666666666666666666666666{}");
             // 2.1.是，查询媒资信息，直接获取签名
             Media media = getById(sectionInfo.getMediaId());
             AssertUtils.isNotNull(media, MEDIA_NOT_EXISTS);
@@ -85,7 +84,6 @@ public class MediaServiceImpl extends ServiceImpl<MediaMapper, Media> implements
             // 2.3.不免费，抛出异常
             throw new ForbiddenException(FileErrorInfo.MEDIA_NOT_FREE);
         }
-        log.error("55555555555555555555555");
         // 3.免费，获取课程信息
         Media media = getById(sectionInfo.getMediaId());
         AssertUtils.isNotNull(media, MEDIA_NOT_EXISTS);

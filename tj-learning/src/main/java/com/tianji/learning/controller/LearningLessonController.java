@@ -3,7 +3,9 @@ package com.tianji.learning.controller;
 import com.tianji.common.domain.dto.PageDTO;
 import com.tianji.common.domain.query.PageQuery;
 import com.tianji.common.utils.UserContext;
+import com.tianji.learning.domain.dto.LearningPlanDTO;
 import com.tianji.learning.domain.vo.LearningLessonVO;
+import com.tianji.learning.domain.vo.LearningPlanPageVO;
 import com.tianji.learning.service.ILearningLessonService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -20,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/lessons")
-@Api("我的课表相关接口")
+@Api( tags = "我的课表相关接口")
 @RequiredArgsConstructor
 public class LearningLessonController {
         private final ILearningLessonService learningLessonService;
@@ -40,9 +42,19 @@ public class LearningLessonController {
                 Long user = UserContext.getUser();
                 learningLessonService.deleteMyLesson(user, lessonId);
         }
-        @GetMapping("/lessons/{courseId}/valid")
-        @ApiOperation("查询课程是否有效")
+        @GetMapping("/{courseId}/valid")
+        @ApiOperation(value = "查询课程是否有效",response = Long.class)
         public Long isLessonValid(@PathVariable("courseId") Long courseId){
                 return learningLessonService.isLessonValid(courseId);
+        }
+        @PostMapping("/plans")
+        @ApiOperation(value = "更新学习计划")
+        public void updateFrequency(@RequestBody LearningPlanDTO learningPlanDTO){
+                learningLessonService.updateLearningPlans(learningPlanDTO);
+        }
+        @GetMapping("/plans")
+        @ApiOperation(value = "查询学习计划")
+        public LearningPlanPageVO queryLearningPlans(PageQuery query){
+                return learningLessonService.queryLearningPlans(query);
         }
 }

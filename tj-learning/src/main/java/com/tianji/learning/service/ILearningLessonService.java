@@ -2,9 +2,11 @@ package com.tianji.learning.service;
 
 import com.tianji.common.domain.dto.PageDTO;
 import com.tianji.common.domain.query.PageQuery;
+import com.tianji.learning.domain.dto.LearningPlanDTO;
 import com.tianji.learning.domain.po.LearningLesson;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.tianji.learning.domain.vo.LearningLessonVO;
+import com.tianji.learning.domain.vo.LearningPlanPageVO;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,4 +31,10 @@ public interface ILearningLessonService extends IService<LearningLesson> {
     void deleteMyLesson(Long user, Long lessonId);
 
     Long isLessonValid(Long courseId);
+
+    LearningLesson queryByCourseIdAndUserId(Long courseId, Long user);
+
+    void updateLearningPlans(LearningPlanDTO learningPlanDTO);
+
+    LearningPlanPageVO queryLearningPlans(PageQuery query);
 }

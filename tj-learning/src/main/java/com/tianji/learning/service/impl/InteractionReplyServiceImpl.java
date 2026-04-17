@@ -2,6 +2,7 @@ package com.tianji.learning.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.tianji.api.client.remark.RemarkClient;
 import com.tianji.api.client.user.UserClient;
 import com.tianji.api.dto.user.UserDTO;
 import com.tianji.common.domain.dto.PageDTO;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -38,6 +40,7 @@ import java.util.stream.Collectors;
 public class InteractionReplyServiceImpl extends ServiceImpl<InteractionReplyMapper, InteractionReply> implements IInteractionReplyService {
     private final InteractionQuestionMapper interactionQuestionMapper;
     private final UserClient userClient;
+    private final RemarkClient remarkClient;
 
     @Override
     public void addReply(ReplyDTO replyDTO) {
@@ -103,24 +106,26 @@ public class InteractionReplyServiceImpl extends ServiceImpl<InteractionReplyMap
             return PageDTO.empty(query.toMpPageDefaultSortByCreateTimeDesc());
         }
         List<ReplyVO> replyVOS = new ArrayList<>(records.size());
-        List<Long> collectIdSet = records.stream().filter(r -> !r.getHidden()).map(InteractionReply::getUserId).collect(Collectors.toList());
+        List<Long> collectIdSet=records.stream().map(InteractionReply::getUserId).collect(Collectors.toList());
         List<UserDTO> userDTOS = userClient.queryUserByIds(collectIdSet);
         if (CollUtils.isEmpty(userDTOS)) {
+            log.debug("w6666");
             return PageDTO.empty(query.toMpPageDefaultSortByCreateTimeDesc());
         }
         Map<Long, UserDTO> collect = userDTOS.stream().collect(Collectors.toMap(UserDTO::getId, c -> c));
         Map<Long,UserDTO> targetMap=null;
         if(query.getAnswerId()!=null){
-            List<Long> targeList = records.stream().map(InteractionReply::getUserId).collect(Collectors.toList());
-            List<UserDTO> userDTOS1 = userClient.queryUserByIds(targeList);
+            List<Long> targeList = records.stream().map(InteractionReply::getAnswerId).collect(Collectors.toList());
+            List<InteractionReply> list = lambdaQuery()
+                    .in(InteractionReply::getId, targeList).list();
+            List<Long> collect1 = list.stream().map(InteractionReply::getUserId).collect(Collectors.toList());
+            List<UserDTO> userDTOS1 = userClient.queryUserByIds(collect1);
             if (CollUtils.isEmpty(userDTOS1)) {
                 return PageDTO.empty(query.toMpPageDefaultSortByCreateTimeDesc());
             }
             targetMap = userDTOS1.stream().collect(Collectors.toMap(UserDTO::getId, c -> c));
-            if(CollUtils.isEmpty(targetMap)){
-                return PageDTO.empty(query.toMpPageDefaultSortByCreateTimeDesc());
-            }
         }
+        Set<Long> likeRecordList = remarkClient.getLikeRecordList(records.stream().map(InteractionReply::getId).collect(Collectors.toList()));
         for (InteractionReply record : records) {
             ReplyVO replyVO = new ReplyVO();
             BeanUtils.copyProperties(record, replyVO);
@@ -129,17 +134,21 @@ public class InteractionReplyServiceImpl extends ServiceImpl<InteractionReplyMap
                 replyVO.setUserName(userDTO.getName());
                 replyVO.setUserIcon(userDTO.getIcon());
                 replyVO.setUserId(userDTO.getId());
+                replyVO.setAnonymity(record.getAnonymity());
+            }
+            if(!isAdmin&&record.getAnonymity()){
+                replyVO.setUserName(null);
+                replyVO.setUserIcon(null);
             }
             if(query.getAnswerId()!=null) {
-                UserDTO userDTO1 = targetMap.get(record.getUserId());
-                if (userDTO1 != null) {
-                    replyVO.setTargetUserName(userDTO1.getName());
+                if(CollUtils.isEmpty(targetMap)){
+                    return PageDTO.empty(query.toMpPageDefaultSortByCreateTimeDesc());
                 }
-            }else{
-                replyVO.setReplyTimes(null);
+               replyVO.setTargetUserName(targetMap.get(record.getTargetUserId()).getName());
+               replyVO.setReplyTimes(null);
             }
-            if (isAdmin){
-                replyVO.setAnonymity(record.getAnonymity());
+            if(likeRecordList.contains(record.getId())){
+                replyVO.setLiked(true);
             }
             replyVOS.add(replyVO);
         }

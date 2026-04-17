@@ -1,5 +1,6 @@
 package com.tianji.learning.service;
 
+import com.tianji.api.dto.leanring.LearningLessonDTO;
 import com.tianji.common.domain.dto.PageDTO;
 import com.tianji.common.domain.query.PageQuery;
 import com.tianji.learning.domain.dto.LearningPlanDTO;
@@ -37,4 +38,6 @@ public interface ILearningLessonService extends IService<LearningLesson> {
     void updateLearningPlans(LearningPlanDTO learningPlanDTO);
 
     LearningPlanPageVO queryLearningPlans(PageQuery query);
+
+    LearningLessonDTO getLesson(Long courseId);
 }

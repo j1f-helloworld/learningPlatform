@@ -1,5 +1,6 @@
 package com.tianji.learning.controller;
 
+import com.tianji.api.dto.leanring.LearningLessonDTO;
 import com.tianji.common.domain.dto.PageDTO;
 import com.tianji.common.domain.query.PageQuery;
 import com.tianji.common.utils.UserContext;
@@ -56,5 +57,9 @@ public class LearningLessonController {
         @ApiOperation(value = "查询学习计划")
         public LearningPlanPageVO queryLearningPlans(PageQuery query){
                 return learningLessonService.queryLearningPlans(query);
+        }
+        @GetMapping("/{courseId}")
+        public LearningLessonDTO getLesson(@PathVariable("courseId") Long courseId){
+                return learningLessonService.getLesson(courseId);
         }
 }

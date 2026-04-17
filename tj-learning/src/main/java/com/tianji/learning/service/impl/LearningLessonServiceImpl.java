@@ -9,6 +9,7 @@ import com.tianji.api.dto.IdAndNumDTO;
 import com.tianji.api.dto.course.CataSimpleInfoDTO;
 import com.tianji.api.dto.course.CourseFullInfoDTO;
 import com.tianji.api.dto.course.CourseSimpleInfoDTO;
+import com.tianji.api.dto.leanring.LearningLessonDTO;
 import com.tianji.common.domain.dto.PageDTO;
 import com.tianji.common.domain.query.PageQuery;
 import com.tianji.common.exceptions.BadRequestException;
@@ -248,5 +249,18 @@ public class LearningLessonServiceImpl extends ServiceImpl<LearningLessonMapper,
             learningPlanVos.add(learningPlanVO);
         }
         return result.pageInfo(latestLearnTime.getTotal(),latestLearnTime.getPages(),learningPlanVos);
+    }
+
+    @Override
+    public LearningLessonDTO getLesson(Long courseId) {
+        if(courseId==null){
+            return null;
+        }
+        LearningLesson lesson = this.lambdaQuery()
+                .eq(LearningLesson::getCourseId, courseId)
+                .eq(LearningLesson::getUserId,UserContext.getUser())
+                .one();
+        return BeanUtils.copyBean(lesson, LearningLessonDTO.class);
+
     }
 }

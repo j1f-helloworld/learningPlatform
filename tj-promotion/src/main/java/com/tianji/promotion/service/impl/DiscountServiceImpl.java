@@ -144,7 +144,7 @@ public class DiscountServiceImpl implements IDiscountService {
                 Set<Long> bizIds = couponScopes.stream().map(CouponScope::getBizId).collect((Collectors.toSet()));
                  collectAvailable= orderCourseDTOS.stream().filter(o -> bizIds.contains(o.getCateId())).collect(Collectors.toList());
             }
-            if(CollUtils.isEmpty(collectAvailable){
+            if(CollUtils.isEmpty(collectAvailable)){
                 continue;
             }
             int totalAmount=collectAvailable.stream().mapToInt(OrderCourseDTO::getPrice).sum();

@@ -63,11 +63,11 @@ public class LockAspect {
     /**
      * SPEL的正则规则
      */
-    private static final Pattern pattern = Pattern.compile("\\#\\{([^\\}]*)\\}");
+    public static final Pattern pattern = Pattern.compile("\\#\\{([^\\}]*)\\}");
     /**
      * 方法参数解析器
      */
-    private static final ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
+    public static final ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
 
     /**
      * 解析锁名称
